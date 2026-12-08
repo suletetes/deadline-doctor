@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadline Doctor{% if analysis.trace_path %} - {{ analysis.trace_path }}{% endif %}</title>
+<style>
+  :root {
+    --bg: #0b1220; --panel: #111827; --panel2: #0f172a; --line: #1f2937;
+    --text: #e5e7eb; --muted: #94a3b8; --faint: #64748b;
+    --red: #f87171; --amber: #fbbf24; --green: #34d399; --blue: #38bdf8;
+    --violet: #a78bfa; --orange: #fb923c;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+         padding: 16px 28px; border-bottom: 1px solid var(--line); background: var(--panel2);
+         position: sticky; top: 0; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+  .logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
+          background: linear-gradient(135deg, #38bdf8, #a78bfa); color: #0b1220; font-weight: 900; }
+  .ver { color: var(--faint); font-weight: 500; font-size: 12px; }
+  .meta { color: var(--muted); font-family: var(--mono); font-size: 12px; text-align: right; }
+  main { max-width: 1180px; margin: 0 auto; padding: 26px 28px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: .3px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted);
+       margin: 38px 0 14px; }
+  .verdict { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px;
+             padding: 18px 22px; background: var(--panel); }
+  .verdict.good { border-left-color: var(--green); }
+  .verdict.bad { border-left-color: var(--red); }
+  .verdict p { margin: 4px 0 0; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .card .value { font-family: var(--mono); font-size: 22px; margin-top: 6px; }
+  .card .value.red { color: var(--red); } .card .value.green { color: var(--green); }
+  .card .value.amber { color: var(--amber); } .card .value.blue { color: var(--blue); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: var(--mono); white-space: nowrap; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+          font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .chip.high { background: rgba(248,113,113,.14); color: var(--red); border: 1px solid rgba(248,113,113,.35); }
+  .chip.medium { background: rgba(251,191,36,.12); color: var(--amber); border: 1px solid rgba(251,191,36,.35); }
+  .chip.low, .chip.info { background: rgba(56,189,248,.12); color: var(--blue); border: 1px solid rgba(56,189,248,.35); }
+  .chip.inversion { background: rgba(248,113,113,.14); color: var(--red); border: 1px solid rgba(248,113,113,.35); }
+  .chip.prevented-by-pi { background: rgba(56,189,248,.12); color: var(--blue); border: 1px solid rgba(56,189,248,.35); }
+  .chip.unknown-holder { background: rgba(251,191,36,.12); color: var(--amber); border: 1px solid rgba(251,191,36,.35); }
+  .ep { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+        background: var(--panel2); }
+  .ep .head { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ep .chain { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .ep .chain b { color: var(--text); }
+  .rec { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; background: var(--panel); }
+  .rec .title { font-weight: 700; margin: 6px 0 4px; }
+  .rec .detail { color: var(--muted); }
+  .rec .action { margin-top: 8px; color: var(--text); }
+  .rec .gain { margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--green); }
+  .warn { color: var(--amber); }
+  .muted { color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .compare-grid .panel h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+  .delta.good { color: var(--green); } .delta.bad { color: var(--red); }
+  footer { margin-top: 48px; color: var(--faint); font-size: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (max-width: 760px) { .compare-grid { grid-template-columns: 1fr; } .top { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="logo">DD</span> Deadline Doctor <span class="ver">v{{ version }}</span></div>
+  <div class="meta">
+    {{ analysis.header.sysname or 'QNX' }} {{ analysis.header.release }} &middot; {{ analysis.header.machine or 'target' }}<br>
+    {{ generated_at }}
+  </div>
+</div>
+
+<main>
+  {% if mode == 'compare' and compare %}
+  <section class="verdict {{ 'good' if compare.misses_delta <= 0 else 'bad' }}">
+    <h1>Before / after diagnosis</h1>
+    <p>
+      Deadline misses: {{ compare.before.misses }} &rarr; {{ compare.after.misses }}
+      <span class="delta {{ 'good' if compare.misses_delta <= 0 else 'bad' }}">({{ '%+d'|format(compare.misses_delta) }})</span>
+      &nbsp;&middot;&nbsp; worst response: {{ compare.before.worst_us|us }} &rarr; {{ compare.after.worst_us|us }}
+      &nbsp;&middot;&nbsp; inversion: {{ compare.before.inversion_us|us }} &rarr; {{ compare.after.inversion_us|us }}
+    </p>
+  </section>
+
+  <section class="compare-grid" style="margin-top:18px">
+    <div class="panel">
+      <h3>Before</h3>
+      <div class="mono">{{ compare.before_path }}</div>
+      <p class="muted">{{ compare.before.jobs }} jobs &middot; {{ compare.before.misses }} misses &middot; {{ compare.before.episodes }} episodes</p>
+    </div>
+    <div class="panel">
+      <h3>After</h3>
+      <div class="mono">{{ compare.after_path }}</div>
+      <p class="muted">{{ compare.after.jobs }} jobs &middot; {{ compare.after.misses }} misses &middot; {{ compare.after.episodes }} episodes</p>
+    </div>
+  </section>
+
+  <h2>Per-thread worst response</h2>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Thread</th><th>Before</th><th>After</th><th>Delta</th></tr></thead>
+      <tbody>
+      {% for row in compare.rows %}
+        <tr>
+          <td class="mono">{{ row.thread }}</td>
+          <td class="num">{{ row.before|us if row.before is not none else '-' }}</td>
+          <td class="num">{{ row.after|us if row.after is not none else '-' }}</td>
+          <td class="num delta {{ 'good' if row.delta is not none and row.delta <= 0 else 'bad' }}">
+            {{ '%+.0f'|format(row.delta) ~ ' us' if row.delta is not none else '-' }}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h2>Full analysis: before trace</h2>
+  {% endif %}
+
+  <section class="verdict {{ 'bad' if summary.misses else 'good' }}">
+    <h1>{{ 'Deadline misses detected' if summary.misses else 'All deadlines met' }}</h1>
+    <p>
+      {{ summary.misses }} missed job(s) across {{ summary.jobs }} job(s) &middot;
+      worst response {{ summary.worst_us|us }} &middot;
+      inversion {{ summary.inversion_us|us }} in {{ summary.episodes }} episode(s) &middot;
+      trace window {{ summary.duration_us|ms }}
+    </p>
+  </section>
+
+  <section class="cards">
+    <div class="card"><div class="label">Deadline misses</div>
+      <div class="value {{ 'red' if summary.misses else 'green' }}">{{ summary.misses }}</div></div>
+    <div class="card"><div class="label">Worst response</div>
+      <div class="value amber">{{ summary.worst_us|us }}</div></div>
+    <div class="card"><div class="label">Inversion time</div>
+      <div class="value {{ 'red' if summary.inversion_us else 'green' }}">{{ summary.inversion_us|us }}</div></div>
+    <div class="card"><div class="label">Inversion episodes</div>
+      <div class="value blue">{{ summary.episodes }}</div></div>
+  </section>
+
+  <h2>Thread timeline</h2>
+  <div class="panel">
+    {{ gantt }}
+    <div class="legend">
+      <span><i class="sw" style="background:#34d399"></i>running</span>
+      <span><i class="sw" style="background:#fbbf24"></i>ready (waiting for CPU)</span>
+      <span><i class="sw" style="background:#f87171"></i>blocked on lock</span>
+      <span><i class="sw" style="background:#a78bfa"></i>blocked on message</span>
+      <span><i class="sw" style="background:#64748b"></i>sleeping</span>
+      <span><i class="sw" style="border:1.5px dashed #ef4444; background:transparent"></i>inversion</span>
+      <span><i class="sw" style="border:1.5px dashed #38bdf8; background:transparent"></i>prevented by PI</span>
+    </div>
+  </div>
+
+  <h2>Deadlines</h2>
+  {% if misses %}
+  <div class="panel">
+    <table>
+      <thead><tr><th>Thread</th><th>Job</th><th>Release</th><th>Response</th><th>Deadline</th><th>Overrun</th><th>Blocked</th></tr></thead>
+      <tbody>
+      {% for job in misses %}
+        <tr>
+          <td class="mono">{{ job.thread }}</td>
+          <td class="mono">{{ job.name }}</td>
+          <td class="num">{{ job.release_us|us }}</td>
+          <td class="num" style="color:#f87171">{{ job.response_us|us }}</td>
+          <td class="num">{{ job.deadline_us|us }}</td>
+          <td class="num" style="color:#f87171">+{{ (job.response_us - job.deadline_us)|us }}</td>
+          <td class="num">{% for reason, value in job.blocked_us.items() %}{{ reason }} {{ value|us }} {% endfor %}{% if not job.blocked_us %}-{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="panel muted">No deadline misses in this trace.</div>
+  {% endif %}
+
+  <h2>Inversion episodes</h2>
+  {% if inversions %}
+    {% for ep in inversions %}
+    <div class="ep">
+      <div class="head">
+        <div><b>{{ ep.victim }}</b> <span class="muted">(prio {{ ep.victim_priority }})</span>
+             blocked {{ ep.blocked_us|us }}</div>
+        <span class="chip {{ ep.classification }}">{{ ep.classification.replace('-', ' ') }}</span>
+      </div>
+      <div class="chain">
+        <b>{{ ep.victim }}</b> waits on lock held by <b>{{ ep.holder or 'unknown' }}</b>
+        {% if ep.holder_priority is not none %}(prio {{ ep.holder_priority }}){% endif %}
+        {% for name, value in ep.interferers_us.items() %}
+          &nbsp;&rarr;&nbsp; preempted by <b>{{ name }}</b> {{ value|us }}
+        {% endfor %}
+        {% if not ep.interferers_us %}&nbsp;&rarr;&nbsp; no medium-priority interference{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="panel muted">No inversion episodes above the configured threshold.</div>
+  {% endif %}
+
+  <h2>Ready-wait (runnable, no CPU)</h2>
+  {% if analysis.ready_waits %}
+  <div class="panel">
+    <table>
+      <thead><tr><th>Thread</th><th>Priority</th><th>From</th><th>To</th><th>Waited</th></tr></thead>
+      <tbody>
+      {% for wait in analysis.ready_waits[:10] %}
+        <tr>
+          <td class="mono">{{ wait.thread }}</td>
+          <td class="num">{{ wait.priority }}</td>
+          <td class="num">{{ wait.start_us|us }}</td>
+          <td class="num">{{ wait.end_us|us }}</td>
+          <td class="num" style="color:#fbbf24">{{ wait.duration_us|us }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="panel muted">No runnable thread waited longer than the configured threshold.</div>
+  {% endif %}
+
+  <h2>Recommendations</h2>
+  {% if recommendations %}
+    {% for rec in recommendations %}
+    <div class="rec">
+      <span class="chip {{ rec.severity }}">{{ rec.severity }}</span>
+      <div class="title">{{ rec.title }}</div>
+      <div class="detail">{{ rec.detail }}</div>
+      <div class="action">{{ rec.action }}</div>
+      {% if rec.projected_gain_us is not none %}
+      <div class="gain">Projected gain: ~{{ rec.projected_gain_us|us }} (estimate, confidence {{ rec.confidence }})</div>
+      {% endif %}
+      {% if rec.projected_response_us is not none %}
+      <div class="gain">Projected response after fix: ~{{ rec.projected_response_us|us }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="panel muted">No recommendations.</div>
+  {% endif %}
+
+  {% if warnings %}
+  <h2>Warnings &amp; notes</h2>
+  <div class="panel">
+    <ul class="warn">
+      {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <footer>
+    Generated by Deadline Doctor v{{ version }} &middot; trace: <span class="mono">{{ analysis.trace_path or 'synthetic demo' }}</span>
+    &middot; cycle rate: <span class="mono">{{ analysis.header.cycles_per_sec }} Hz</span>
+    &middot; QNX {{ analysis.header.release or '8.0' }}
+  </footer>
+</main>
+</body>
+</html>

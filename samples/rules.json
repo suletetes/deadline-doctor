@@ -1,0 +1,20 @@
+{
+  "threads": [
+    {
+      "match": "inversion/H$",
+      "period_ms": 5,
+      "deadline_ms": 3
+    },
+    {
+      "match": "inversion/L$",
+      "deadline_ms": 25
+    },
+    {
+      "match": "inversion/M$"
+    }
+  ],
+  "thresholds": {
+    "inversion_ms": 0.1,
+    "starvation_ms": 0.5
+  }
+}

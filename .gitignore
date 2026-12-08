@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# QNX build artifacts
+qnx/inversion
+
+# Captured traces and generated reports
+*.kev
+!samples/*.kev
+*.report.html
+deadline-*.html
+samples/*.analysis.json
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
