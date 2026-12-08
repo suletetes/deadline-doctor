@@ -28,11 +28,15 @@ def _print_summary(analysis: Analysis) -> None:
     print(f"misses:     {len(analysis.misses)}")
     print(f"worst:      {analysis.worst_response_us:,.0f} us")
     print(f"inversions: {len(analysis.inversions)} episode(s), {analysis.inversion_us:,.0f} us")
-    for job in analysis.misses:
+    for job in analysis.misses[:8]:
         print(f"  MISS {job.thread} '{job.name}': {job.response_us:,.0f} us > {job.deadline_us:,.0f} us")
+    if len(analysis.misses) > 8:
+        print(f"  ... {len(analysis.misses) - 8} more miss(es)")
     for episode in analysis.inversions[:5]:
         print(f"  EPISODE {episode.victim}: blocked {episode.blocked_us:,.0f} us "
               f"({episode.classification}, interference {episode.interference_us:,.0f} us)")
+    if len(analysis.inversions) > 5:
+        print(f"  ... {len(analysis.inversions) - 5} more episode(s)")
 
 
 def _write_json(analysis: Analysis, path: str) -> None:
