@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Deadline Doctor thumbnail: 3.7 ms response against a 3 ms deadline on QNX.">
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f87171" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f87171" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+  </style>
+
+  <rect x="0" y="0" width="1200" height="800" fill="#0b1220"/>
+  <rect x="0" y="380" width="1200" height="420" fill="url(#glow)"/>
+
+  <!-- brand -->
+  <rect x="48" y="44" width="44" height="44" rx="10" fill="url(#brand)"/>
+  <text x="70" y="75" text-anchor="middle" font-size="20" font-weight="900" fill="#0b1220">DD</text>
+  <text x="108" y="74" font-size="22" font-weight="700" fill="#e5e7eb">Deadline Doctor</text>
+  <text x="1152" y="72" text-anchor="end" font-size="13" letter-spacing="2" fill="#64748b">QNX GLOBAL HACKATHON 2026</text>
+
+  <!-- headline -->
+  <text x="58" y="280" font-size="34" fill="#94a3b8">Your real-time thread was late.</text>
+  <text x="52" y="440" font-size="150" font-weight="800" fill="#e5e7eb" letter-spacing="-4">3.7 ms</text>
+  <text x="56" y="552" font-size="86" font-weight="800" fill="#f87171">&gt; 3 ms deadline</text>
+  <text x="60" y="612" font-size="26" fill="#94a3b8">Deadline Doctor tells you <tspan fill="#e5e7eb" font-weight="700">why</tspan> - from the kernel trace.</text>
+
+  <!-- mini timeline motif -->
+  <g>
+    <text x="12" y="690" font-size="14" fill="#64748b" class="mono">H</text>
+    <rect x="48" y="674" width="1104" height="20" rx="3" fill="#111827"/>
+    <rect x="48" y="674" width="70" height="20" fill="#34d399"/>
+    <rect x="118" y="674" width="700" height="20" fill="#f87171"/>
+    <rect x="818" y="674" width="60" height="20" fill="#34d399"/>
+
+    <text x="12" y="716" font-size="14" fill="#64748b" class="mono">M</text>
+    <rect x="48" y="700" width="1104" height="20" rx="3" fill="#111827"/>
+    <rect x="150" y="700" width="630" height="20" fill="#34d399"/>
+
+    <text x="12" y="742" font-size="14" fill="#64748b" class="mono">L</text>
+    <rect x="48" y="726" width="1104" height="20" rx="3" fill="#111827"/>
+    <rect x="48" y="726" width="90" height="20" fill="#34d399"/>
+    <rect x="138" y="726" width="642" height="20" fill="#fbbf24"/>
+    <rect x="780" y="726" width="40" height="20" fill="#34d399"/>
+
+    <rect x="118" y="672" width="700" height="78" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 4" rx="4"/>
+    <text x="828" y="770" font-size="13" fill="#64748b" class="mono">inversion: M preempts L while H waits</text>
+  </g>
+
+  <text x="1152" y="770" text-anchor="end" font-size="13" fill="#64748b" class="mono">QNX 8.0 · trace-driven</text>
+</svg>
