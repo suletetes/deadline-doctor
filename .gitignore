@@ -19,3 +19,6 @@ samples/*.analysis.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# generated reports at repo root
+/*.html
