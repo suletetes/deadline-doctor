@@ -15,6 +15,15 @@ with `traceprinter`, and turns it into a diagnosis:
 It ships with an instrumented QNX workload that reproduces the classic failures on purpose,
 so the whole story - bug, diagnosis, fix, verification - is reproducible.
 
+## The bug in one picture
+
+![Priority inversion timeline](docs/img/priority-inversion.svg)
+
+`H` (priority 30) needs a lock held by `L` (priority 10). `M` (priority 20) preempts
+`L`, so `L` can't release the lock and `H` misses its deadline even though it
+outranks everyone. QNX mutexes prevent this with priority inheritance; semaphores
+do not.
+
 ## Quick start (no QNX needed)
 
 The bundled demo uses synthetic traces generated from the same workload model:
@@ -103,21 +112,7 @@ Capture and decode everything with `TARGET_IP=<guest-ip> scripts/capture-all.sh 
 
 ## How it works
 
-```
-QNX 8.0 target (QEMU x86_64)
-  inversion.c ──► tracelogger -w ──► run.kev
-                                      │ traceprinter (host)
-                                      ▼
-                               run.trace.txt
-                                      │
-Deadline Doctor (host)                ▼
-  parser.py ──► analyzer.py ──► report.py ──► report.html
-                 │  ├─ thread state machine
-                 │  ├─ job metrics + deadline check
-                 │  ├─ inversion detector
-                 │  └─ what-if projections
-                 └─ rules.json (deadlines per thread)
-```
+![Architecture](docs/img/architecture.svg)
 
 The analyzer reconstructs each thread's state (running / ready / blocked-on-what) from kernel
 events, groups them into jobs using user trace markers (`JOB_BEGIN` / `JOB_END`), and detects

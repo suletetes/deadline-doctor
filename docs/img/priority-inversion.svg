@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290" role="img" aria-label="Timeline of priority inversion: H is blocked on a lock held by L, M preempts L, so H waits 3.4 ms and misses its 3 ms deadline.">
+  <style>
+    .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e5e7eb; }
+    .lane { font-size: 12px; font-weight: 600; }
+    .note { font-size: 10px; }
+    .axis { font-size: 10px; fill: #64748b; }
+    .track { fill: #111827; }
+    .run { fill: #34d399; }
+    .ready { fill: #fbbf24; }
+    .blocked { fill: #f87171; }
+    .grid { stroke: #1f2937; stroke-width: 1; }
+  </style>
+
+  <rect x="0" y="0" width="1200" height="290" fill="#0b1220"/>
+  <text class="t" x="30" y="34" font-size="18" font-weight="700">Priority inversion: H misses its 3 ms deadline</text>
+
+  <!-- time grid: x(ms) = 160 + 125 * ms -->
+  <g class="grid">
+    <line x1="160" y1="48" x2="160" y2="196"/>
+    <line x1="285" y1="48" x2="285" y2="196"/>
+    <line x1="410" y1="48" x2="410" y2="196"/>
+    <line x1="535" y1="48" x2="535" y2="196"/>
+    <line x1="660" y1="48" x2="660" y2="196"/>
+    <line x1="785" y1="48" x2="785" y2="196"/>
+    <line x1="910" y1="48" x2="910" y2="196"/>
+    <line x1="1035" y1="48" x2="1035" y2="196"/>
+    <line x1="1160" y1="48" x2="1160" y2="196"/>
+  </g>
+
+  <!-- ============ H lane ============ -->
+  <text class="t lane" x="30" y="84">H · prio 30</text>
+  <text class="t axis" x="30" y="97">deadline 3 ms</text>
+  <rect class="track" x="160" y="66" width="1000" height="30" rx="3"/>
+  <rect class="run" x="285" y="66" width="6.3" height="30"/>
+  <rect class="blocked" x="291.3" y="66" width="431.2" height="30"/>
+  <rect class="run" x="722.5" y="66" width="25" height="30"/>
+  <text class="t note" x="300" y="60" fill="#f87171">blocked on lock (semaphore: no priority inheritance)</text>
+
+  <!-- ============ M lane ============ -->
+  <text class="t lane" x="30" y="134">M · prio 20</text>
+  <text class="t axis" x="30" y="147">CPU hog</text>
+  <rect class="track" x="160" y="116" width="1000" height="30" rx="3"/>
+  <rect class="run" x="297.5" y="116" width="362.5" height="30"/>
+  <text class="t note" x="310" y="110" fill="#94a3b8">runs while L is ready: it outranks L</text>
+
+  <!-- ============ L lane ============ -->
+  <text class="t lane" x="30" y="184">L · prio 10</text>
+  <text class="t axis" x="30" y="197">lock holder</text>
+  <rect class="track" x="160" y="166" width="1000" height="30" rx="3"/>
+  <rect class="run" x="172.5" y="166" width="125" height="30"/>
+  <rect class="ready" x="297.5" y="166" width="205" height="30"/>
+  <rect class="run" x="502.5" y="166" width="62.5" height="30"/>
+  <text class="t note" x="330" y="160" fill="#fbbf24">ready but cannot run</text>
+  <text class="t note" x="575" y="160" fill="#34d399">releases the lock</text>
+
+  <!-- deadline -->
+  <line x1="660" y1="48" x2="660" y2="196" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text class="t note" x="666" y="56" fill="#ef4444">H deadline</text>
+
+  <!-- response annotation -->
+  <path d="M 285 150 L 285 154 L 747.5 154 L 747.5 150" fill="none" stroke="#f87171" stroke-width="1"/>
+  <text class="t note" x="755" y="158" fill="#f87171">response 3.7 ms &gt; 3 ms</text>
+
+  <!-- axis -->
+  <line x1="160" y1="216" x2="1160" y2="216" stroke="#334155" stroke-width="1"/>
+  <text class="t axis" x="160" y="230" text-anchor="middle">0</text>
+  <text class="t axis" x="285" y="230" text-anchor="middle">1 ms</text>
+  <text class="t axis" x="410" y="230" text-anchor="middle">2</text>
+  <text class="t axis" x="535" y="230" text-anchor="middle">3</text>
+  <text class="t axis" x="660" y="230" text-anchor="middle">4</text>
+  <text class="t axis" x="785" y="230" text-anchor="middle">5</text>
+  <text class="t axis" x="910" y="230" text-anchor="middle">6</text>
+  <text class="t axis" x="1035" y="230" text-anchor="middle">7</text>
+  <text class="t axis" x="1160" y="230" text-anchor="middle">8 ms</text>
+
+  <!-- legend -->
+  <rect x="30" y="258" width="12" height="12" rx="2" fill="#34d399"/>
+  <text class="t axis" x="48" y="268">running</text>
+  <rect x="130" y="258" width="12" height="12" rx="2" fill="#fbbf24"/>
+  <text class="t axis" x="148" y="268">ready (waiting for CPU)</text>
+  <rect x="310" y="258" width="12" height="12" rx="2" fill="#f87171"/>
+  <text class="t axis" x="328" y="268">blocked</text>
+  <rect x="400" y="258" width="12" height="12" rx="2" fill="#111827" stroke="#334155"/>
+  <text class="t axis" x="418" y="268">idle / sleeping</text>
+</svg>

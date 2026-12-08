@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="Deadline Doctor architecture: QNX target with H, M, L threads and a shared lock, captured by tracelogger, decoded by traceprinter, analyzed by the Deadline Doctor host tool into a report and recommendations.">
+  <style>
+    .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e5e7eb; }
+    .label { font-size: 13px; font-weight: 600; }
+    .sub { font-size: 10.5px; fill: #94a3b8; }
+    .faint { font-size: 10.5px; fill: #64748b; }
+    .zone { fill: none; stroke: #334155; stroke-dasharray: 6 5; }
+    .zone-label { font-size: 10.5px; letter-spacing: .14em; fill: #94a3b8; }
+    .box { fill: #111827; stroke: #1f2937; }
+    .arrow { stroke: #475569; stroke-width: 1.5; fill: none; }
+    .arrow-red { stroke: #f87171; stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+    .arrow-amber { stroke: #fbbf24; stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+    .edge-label { font-size: 9.5px; fill: #94a3b8; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="620" fill="#0b1220"/>
+
+  <text class="t" x="30" y="42" font-size="20" font-weight="700">Deadline Doctor: from QNX kernel trace to verified fix</text>
+
+  <!-- ===================== Zone A: QNX target ===================== -->
+  <rect class="zone" x="24" y="70" width="360" height="480" rx="12"/>
+  <text class="t zone-label" x="42" y="94">QNX 8.0 TARGET · QEMU x86_64</text>
+
+  <!-- H -->
+  <rect class="box" x="44" y="112" width="300" height="52" rx="7"/>
+  <rect x="44" y="112" width="4" height="52" rx="2" fill="#f87171"/>
+  <text class="t label" x="60" y="135">H · priority 30</text>
+  <text class="sub" x="60" y="152">5 ms period · 3 ms deadline</text>
+
+  <!-- M -->
+  <rect class="box" x="44" y="180" width="300" height="52" rx="7"/>
+  <rect x="44" y="180" width="4" height="52" rx="2" fill="#fbbf24"/>
+  <text class="t label" x="60" y="203">M · priority 20</text>
+  <text class="sub" x="60" y="220">CPU hog (10 ms burst)</text>
+
+  <!-- L -->
+  <rect class="box" x="44" y="248" width="300" height="52" rx="7"/>
+  <rect x="44" y="248" width="4" height="52" rx="2" fill="#38bdf8"/>
+  <text class="t label" x="60" y="271">L · priority 10</text>
+  <text class="sub" x="60" y="288">holds the lock ~1.5 ms</text>
+
+  <!-- shared lock -->
+  <rect class="box" x="44" y="330" width="300" height="52" rx="7"/>
+  <rect x="44" y="330" width="4" height="52" rx="2" fill="#a78bfa"/>
+  <text class="t label" x="60" y="353">shared lock</text>
+  <text class="sub" x="60" y="370">semaphore (no PI) or mutex (PI)</text>
+
+  <!-- tracelogger -->
+  <rect class="box" x="44" y="410" width="300" height="64" rx="7"/>
+  <rect x="44" y="410" width="4" height="64" rx="2" fill="#34d399"/>
+  <text class="t label" x="60" y="433">tracelogger -w</text>
+  <text class="sub" x="60" y="450">records every scheduling + IPC event</text>
+  <text class="sub" x="60" y="464">→ run.kev</text>
+
+  <!-- L holds lock -->
+  <path class="arrow" d="M 194 300 L 194 326" marker-end="url(#arrow)"/>
+  <text class="edge-label" x="202" y="318">holds</text>
+
+  <!-- H waits on lock -->
+  <path class="arrow-red" d="M 344 138 L 356 138 L 356 356 L 344 356" marker-end="url(#arrow-red)"/>
+  <text class="edge-label" x="362" y="250" transform="rotate(-90 362 250)" text-anchor="middle">waits on lock</text>
+
+  <!-- M preempts L -->
+  <path class="arrow-amber" d="M 120 232 L 120 248" marker-end="url(#arrow-amber)"/>
+  <text class="edge-label" x="128" y="244">preempts L</text>
+
+  <!-- ===================== Zone B: trace pipeline ===================== -->
+  <rect class="zone" x="408" y="70" width="250" height="480" rx="12"/>
+  <text class="t zone-label" x="426" y="94">TRACE PIPELINE</text>
+
+  <rect class="box" x="424" y="150" width="218" height="52" rx="7"/>
+  <text class="t label" x="440" y="173">run.kev</text>
+  <text class="sub" x="440" y="190">binary kernel trace</text>
+
+  <rect class="box" x="424" y="250" width="218" height="52" rx="7"/>
+  <text class="t label" x="440" y="273">traceprinter</text>
+  <text class="sub" x="440" y="290">decode on the host</text>
+
+  <rect class="box" x="424" y="350" width="218" height="52" rx="7"/>
+  <text class="t label" x="440" y="373">run.trace.txt</text>
+  <text class="sub" x="440" y="390">timestamped events</text>
+
+  <path class="arrow" d="M 533 202 L 533 246" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M 533 302 L 533 346" marker-end="url(#arrow)"/>
+
+  <text class="faint" x="440" y="452">tracelogger -w = wide mode:</text>
+  <text class="faint" x="440" y="468">priorities in every event</text>
+
+  <!-- ===================== Zone C: host tool ===================== -->
+  <rect class="zone" x="682" y="70" width="494" height="480" rx="12"/>
+  <text class="t zone-label" x="700" y="94">DEADLINE DOCTOR · HOST TOOL</text>
+
+  <rect class="box" x="702" y="150" width="200" height="52" rx="7"/>
+  <text class="t label" x="718" y="173">parser</text>
+  <text class="sub" x="718" y="190">msb/lsb · wide mode · markers</text>
+
+  <rect class="box" x="702" y="250" width="200" height="64" rx="7"/>
+  <text class="t label" x="718" y="273">analyzer</text>
+  <text class="sub" x="718" y="290">state machine · jobs</text>
+  <text class="sub" x="718" y="304">deadline check · inversion</text>
+
+  <rect class="box" x="942" y="250" width="200" height="52" rx="7"/>
+  <rect x="942" y="250" width="4" height="52" rx="2" fill="#fbbf24"/>
+  <text class="t label" x="958" y="273">rules.json</text>
+  <text class="sub" x="958" y="290">per-thread deadlines</text>
+
+  <rect class="box" x="702" y="370" width="200" height="52" rx="7"/>
+  <rect x="702" y="370" width="4" height="52" rx="2" fill="#34d399"/>
+  <text class="t label" x="718" y="393">report.html</text>
+  <text class="sub" x="718" y="410">timeline · episodes · fixes</text>
+
+  <rect class="box" x="942" y="370" width="200" height="52" rx="7"/>
+  <rect x="942" y="370" width="4" height="52" rx="2" fill="#38bdf8"/>
+  <text class="t label" x="958" y="393">recommendations</text>
+  <text class="sub" x="958" y="410">ranked + projected gain</text>
+
+  <path class="arrow" d="M 802 202 L 802 246" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M 942 276 L 906 276" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M 802 314 L 802 366" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M 802 314 L 802 340 L 1042 340 L 1042 366" marker-end="url(#arrow)"/>
+
+  <!-- ===================== cross-zone arrows ===================== -->
+  <path class="arrow" d="M 384 300 L 404 300" marker-end="url(#arrow)"/>
+  <text class="edge-label" x="394" y="290" text-anchor="middle">trace</text>
+  <path class="arrow" d="M 658 300 L 678 300" marker-end="url(#arrow)"/>
+  <text class="edge-label" x="668" y="290" text-anchor="middle">analyze</text>
+
+  <!-- ===================== legend ===================== -->
+  <line x1="30" y1="588" x2="70" y2="588" stroke="#475569" stroke-width="1.5"/>
+  <text class="faint" x="78" y="592">data flow</text>
+  <line x1="170" y1="588" x2="210" y2="588" stroke="#f87171" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text class="faint" x="218" y="592">waits / blocks</text>
+  <line x1="330" y1="588" x2="370" y2="588" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text class="faint" x="378" y="592">preempts</text>
+  <text class="faint" x="1030" y="592">QNX 8.0 · real captured traces</text>
+</svg>
