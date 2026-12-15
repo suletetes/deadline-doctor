@@ -22,3 +22,8 @@ Thumbs.db
 
 # generated reports at repo root
 /*.html
+
+# video build artifacts
+docs/video/segments/
+docs/video/check/
+docs/video/vo/

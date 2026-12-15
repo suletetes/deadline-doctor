@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="QNX target - capture (wide-mode trace)">
+  <rect width="1280" height="720" fill="#0b1220"/>
+  <rect x="50" y="70" width="1180" height="580" rx="14" fill="#0d1117" stroke="#263041"/>
+  <rect x="50" y="70" width="1180" height="46" rx="14" fill="#111827"/>
+  <rect x="50" y="100" width="1180" height="16" fill="#111827"/>
+  <circle cx="80" cy="93" r="7" fill="#f87171"/>
+  <circle cx="104" cy="93" r="7" fill="#fbbf24"/>
+  <circle cx="128" cy="93" r="7" fill="#34d399"/>
+  <text x="640" y="99" text-anchor="middle" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b98a9">QNX target - capture (wide-mode trace)</text>
+  <text x="80" y="165" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="17" fill="#38bdf8" font-weight="700">$ .\scripts\demo-session.ps1 -Variant sem</text><text x="80" y="196" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="17" fill="#64748b" font-weight="400">=== capture 'sem' on QNX ===</text><text x="80" y="227" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="17" fill="#94a3b8" font-weight="400">build OK</text><text x="80" y="258" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="17" fill="#e5e7eb" font-weight="400">inversion: lock=sem seconds=4</text><text x="80" y="289" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="17" fill="#f87171" font-weight="700">RESULT lock=sem jobs=799 misses=44 worst_us=11709</text><text x="80" y="320" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="17" fill="#34d399" font-weight="400">-&gt; samples\sem.kev pulled back to the host</text>
+  <text x="80" y="628" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#64748b">real output - QNX 8.0 in QEMU - 2026-12-08</text>
+</svg>
