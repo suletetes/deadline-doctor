@@ -41,3 +41,6 @@ note.txt
 
 docs/SPEC.md
 docs/SUBMISSION.md
+
+# root-level test exports
+/*.json
