@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Generate the video scenes as SVG (1280x720).
+"""Generate all video scenes as SVG (1280x720), 10 scenes for the final cut.
 
-Existing brand assets are reused as-is (title card, diagrams, end card);
-this script only adds the terminal-style scenes and the breadth slide.
+Brand assets are reused (title, inversion diagram, architecture, end card).
+The diagnosis scene is rendered from a REAL analysis of samples/sem.trace.txt,
+so every number on screen is measured, never invented.
 """
 
 from __future__ import annotations
 
+import json
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-OUT = Path(__file__).resolve().parents[2] / "docs" / "video" / "scenes"
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+OUT = ROOT / "docs" / "video" / "scenes"
 
 MONO = "ui-monospace, Consolas, 'Liberation Mono', monospace"
 SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
@@ -28,14 +34,14 @@ VIOLET = "#a78bfa"
 
 def terminal(title: str, lines: list[tuple[str, str, bool]], caption: str) -> str:
     body = []
-    y = 165
+    y = 160
     for text, color, bold in lines:
         weight = "700" if bold else "400"
         body.append(
-            f'<text x="80" y="{y}" font-family="{MONO}" font-size="17" '
+            f'<text x="80" y="{y}" font-family="{MONO}" font-size="16.5" '
             f'fill="{color}" font-weight="{weight}">{escape(text)}</text>'
         )
-        y += 31
+        y += 30
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="{escape(title)}">
   <rect width="1280" height="720" fill="{BG}"/>
   <rect x="50" y="70" width="1180" height="580" rx="14" fill="#0d1117" stroke="#263041"/>
@@ -49,6 +55,51 @@ def terminal(title: str, lines: list[tuple[str, str, bool]], caption: str) -> st
   <text x="80" y="628" font-family="{MONO}" font-size="12" fill="{DIM}">{escape(caption)}</text>
 </svg>
 """
+
+
+def events_scene() -> str:
+    return terminal(
+        "kernel events - one thread's story",
+        [
+            ("t:12.301  THREADY    H  priority:30", AMBER, False),
+            ("t:12.305  THRUNNING  H  priority:30", GREEN, False),
+            ("t:12.352  THSEM      H  priority:30   <- blocks on the lock", RED, False),
+            ("t:12.401  THRUNNING  L  priority:10", GREEN, False),
+            ("t:13.120  THREADY    L  priority:10   <- preempted", AMBER, False),
+            ("t:13.121  THRUNNING  M  priority:20", GREEN, False),
+            ("t:23.118  THRUNNING  L  priority:30   <- inherited H's priority", BLUE, False),
+        ],
+        "traceprinter output - ready (amber), running (green), blocked (red)",
+    )
+
+
+def diagnosis_scene() -> str:
+    """Real numbers from the committed semaphore trace."""
+    from dd.analyzer import analyze
+    from dd.parser import parse_file
+
+    rules = json.loads((ROOT / "samples" / "rules.json").read_text(encoding="utf-8"))
+    analysis = analyze(parse_file(ROOT / "samples" / "sem.trace.txt"), rules, "samples/sem.trace.txt")
+    worst = max(analysis.misses, key=lambda job: job.response_us)
+    episodes = [ep for ep in analysis.inversions if ep.victim == worst.thread and ep.holder]
+    episode = max(episodes, key=lambda ep: ep.interference_us)
+    top, top_us = max(episode.interferers_us.items(), key=lambda item: item[1])
+    blocked = sum(worst.blocked_us.values())
+
+    return terminal(
+        "dd explain - the diagnosis",
+        [
+            ("$ python -m dd explain samples\\sem.trace.txt --job H", BLUE, True),
+            (f"{worst.thread}  response={worst.response_us:,.0f} us  deadline={worst.deadline_us:,.0f} us", TEXT, False),
+            (f"  blocked: {blocked:,.0f} us", RED, False),
+            (f"  EPISODE  {episode.victim} blocked on {episode.holder}", RED, False),
+            (f"    interferers: {top} {top_us:,.0f} us", AMBER, False),
+            ("", TEXT, False),
+            ("RECOMMEND  use PTHREAD_PRIO_INHERIT instead of a semaphore", GREEN, True),
+            ("WHY        the holder inherits H's priority and cannot be preempted", MUTED, False),
+        ],
+        "real output - every number comes from the QNX trace",
+    )
 
 
 def breadth() -> str:
@@ -83,7 +134,8 @@ def breadth() -> str:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     scenes = {
-        "s04_capture": terminal(
+        "03_events": events_scene(),
+        "05_capture": terminal(
             "QNX target - capture (wide-mode trace)",
             [
                 ("$ .\\scripts\\demo-session.ps1 -Variant sem", BLUE, True),
@@ -95,7 +147,7 @@ def main() -> None:
             ],
             "real output - QNX 8.0 in QEMU - 2026-12-08",
         ),
-        "s05_compare": terminal(
+        "06_compare": terminal(
             "dd compare - semaphore vs priority inheritance",
             [
                 ("$ python -m dd compare samples\\sem.trace.txt samples\\mutex-pi.trace.txt", BLUE, True),
@@ -105,17 +157,18 @@ def main() -> None:
             ],
             "real output - the only change is the mutex protocol",
         ),
-        "s06_pi": terminal(
+        "07_pi": terminal(
             "priority-inheritance run",
             [
                 ("$ .\\scripts\\demo-session.ps1 -Variant mutex-pi", BLUE, True),
                 ("inversion: lock=mutex-pi seconds=4", TEXT, False),
                 ("RESULT lock=mutex-pi jobs=799 misses=2 worst_us=6798", GREEN, True),
-                ("after: misses=2 worst=6,799 us inversion=0 us", GREEN, True),
+                ("after: misses=2 worst=6,799 us inversion=0 us", GREEN, False),
             ],
             "inheritance bounds the wait by the critical section - not zero, but bounded",
         ),
-        "s07_breadth": breadth(),
+        "08_chain": diagnosis_scene(),
+        "09_breadth": breadth(),
     }
     for name, svg in scenes.items():
         (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
