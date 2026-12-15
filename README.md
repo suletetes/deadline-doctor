@@ -72,14 +72,22 @@ captured with `tracelogger -w`, decoded with `traceprinter`:
 
 | Variant | App's own counter | Deadline Doctor |
 |---|---|---|
-| semaphore | 1801 jobs, **123 misses**, worst 27,129 us | 1801 jobs, **123 misses**, worst 27,131 us |
-| mutex + PI | 1800 jobs, **0 misses**, worst 1,758 us | 1800 jobs, **0 misses**, worst 1,759 us |
+| semaphore | 799 jobs, **44 misses**, worst 11,709 us | 799 jobs, **44 misses**, worst 11,709 us |
+| mutex + PI | 799 jobs, **2 misses**, worst 6,798 us | 799 jobs, **2 misses**, worst 6,799 us |
 
-`dd compare` on the two real traces: **123 misses -> 0**, worst response **27.1 ms -> 1.8 ms**,
-inversion time **1.09 s -> 0**.
+`dd compare` on the two real traces: **44 misses -> 2**, worst response **11.7 ms -> 6.8 ms**,
+inversion time **367 ms -> 0**.
 
 The deadlines come from `samples/rules.json`; the raw traces are `samples/sem.trace.txt`
 and `samples/pi.trace.txt`.
+
+## The report
+
+![Deadline Doctor report](docs/img/report.png)
+
+A single self-contained HTML file: verdict banner, deadline table, thread-state timeline,
+inversion episodes with named interferers, ready-waits, and ranked recommendations with
+projected gains. `dd analyze ... --open` writes and opens it.
 
 ## The QNX workload (`qnx/`)
 

@@ -142,10 +142,8 @@ python -m dd analyze samples/sem.trace.txt \
 The console summary should say:
 
 ```
-misses:     1
-inversions: 1 episode(s), 2,900 us
-  MISS inversion/H 'H': 3,700 us > 3,000 us
-  EPISODE inversion/H: blocked 3,450 us (inversion, interference 2,900 us)
+misses:     44
+inversions: 92 episode(s), 367,374 us
 ```
 
 Cross-check: the workload's own `RESULT ... misses=` line should agree with
@@ -161,8 +159,8 @@ python -m dd compare samples/sem.trace.txt samples/pi.trace.txt \
 Expected:
 
 ```
-before: misses=1 worst=3,700 us inversion=2,900 us
-after:  misses=0 worst=800 us inversion=0 us
+before: misses=44 worst=11,709 us inversion=367,374 us
+after:  misses=2  worst=6,799 us  inversion=0 us
 ```
 
 The "after" trace uses the same workload with a `PTHREAD_PRIO_INHERIT` mutex.
@@ -201,6 +199,5 @@ Everything is derived from kernel events - no guesses from application logs.
 
 ## What next
 
-- Read `docs/SPEC.md` for the full design
 - Try the tool on your own QNX application traces
 - Cut a critical section, cap a hog, and prove the improvement with `dd compare`
