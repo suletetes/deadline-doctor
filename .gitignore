@@ -30,3 +30,11 @@ docs/video/vo/
 
 docs/video/segments2/
 
+
+# local-only video production (kept off GitHub)
+docs/video/
+tools/video/
+docs/VIDEO_SCRIPT.md
+docs/VOICEOVER_SCRIPT.md
+docs/RECORDING.md
+note.txt
